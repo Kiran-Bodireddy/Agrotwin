@@ -1,0 +1,76 @@
+{
+  "dataset_root": "datasets\\agrosarthi_raw",
+  "data_yaml_path": "datasets\\agrosarthi_raw\\data.yaml",
+  "format_type": "yolo_bbox",
+  "class_names": {
+    "0": "Tomato Bacterial Spot",
+    "1": "Tomato Early blight",
+    "2": "Tomato Late blight",
+    "3": "Tomato Leaf Mold",
+    "4": "Tomato Septoria leaf spot",
+    "5": "Tomato Spider mites Two-spotted spider mite",
+    "6": "Tomato Target Spot",
+    "7": "Tomato Yellow Leaf Curl Virus",
+    "8": "Tomato healthy",
+    "9": "Tomato mosaic virus"
+  },
+  "num_classes": 10,
+  "splits_found": [
+    "train",
+    "valid",
+    "test"
+  ],
+  "split_image_counts": {
+    "train": 23154,
+    "valid": 1923,
+    "test": 1046
+  },
+  "split_instance_counts": {
+    "train": {
+      "Tomato healthy": 1554,
+      "Tomato mosaic virus": 2895,
+      "Tomato Target Spot": 3066,
+      "Tomato Septoria leaf spot": 3222,
+      "Tomato Spider mites Two-spotted spider mite": 3294,
+      "Tomato Leaf Mold": 3237,
+      "Tomato Early blight": 2145,
+      "Tomato Late blight": 315,
+      "Tomato Bacterial Spot": 318,
+      "Tomato Yellow Leaf Curl Virus": 3189
+    },
+    "valid": {
+      "Tomato Bacterial Spot": 823,
+      "Tomato mosaic virus": 15,
+      "Tomato Yellow Leaf Curl Virus": 20,
+      "Tomato Early blight": 854,
+      "Tomato healthy": 212
+    },
+    "test": {
+      "Tomato healthy": 364,
+      "Tomato Early blight": 528,
+      "Tomato mosaic virus": 7,
+      "Tomato Yellow Leaf Curl Virus": 11,
+      "Tomato Bacterial Spot": 137
+    }
+  },
+  "overall_class_distribution": {
+    "Tomato healthy": 2130,
+    "Tomato mosaic virus": 2917,
+    "Tomato Target Spot": 3066,
+    "Tomato Septoria leaf spot": 3222,
+    "Tomato Spider mites Two-spotted spider mite": 3294,
+    "Tomato Leaf Mold": 3237,
+    "Tomato Early blight": 3527,
+    "Tomato Late blight": 315,
+    "Tomato Bacterial Spot": 1278,
+    "Tomato Yellow Leaf Curl Virus": 3220
+  },
+  "missing_annotations": {},
+  "orphan_annotations": {},
+  "empty_annotations": {},
+  "corrupted_images": {},
+  "duplicate_groups": [],
+  "cross_split_duplicates": [],
+  "invalid_annotation_lines": [],
+  "warnings": []
+}

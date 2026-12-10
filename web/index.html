@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroTwin — Tomato Leaf Diagnostic &amp; 2.5D Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <!-- Minimal Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#act-1" class="brand-sticker" data-scroll="#act-1">
+        <span class="dot-live"></span>
+        <span>AGROTWIN</span>
+      </a>
+
+      <nav class="topbar-nav">
+        <a href="#act-2" data-scroll="#act-2">Pipeline</a>
+        <a href="#act-3" data-scroll="#act-3">2.5D Twin</a>
+        <a href="#act-4" data-scroll="#act-4">Telemetry</a>
+        <a href="#act-5" data-scroll="#act-5">Report</a>
+      </nav>
+
+      <div class="topbar-controls">
+        <button id="btn-theme" class="icon-pill" type="button">Theme</button>
+        <a href="#studio-dock" class="pill-btn primary small" data-scroll="#studio-dock">Upload Leaf</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Act Indicator -->
+  <button id="act-hud" class="act-hud" type="button" title="Jump to next section">
+    <span class="hud-dot"></span>
+    <span id="hud-act-code" class="mono">ACT 01</span>
+    <span id="hud-act-name">Upload</span>
+  </button>
+
+  <main>
+    <!-- ==================== ACT 01: HERO & UPLOAD ==================== -->
+    <section id="act-1" class="act-section" data-act="01" data-act-name="Upload" data-ac="#ef5533" data-ai="#ffffff">
+      <div class="hero-band">
+        <div class="hero-inner container">
+          <div class="selection-frame">
+            <span class="handle tl"></span>
+            <span class="handle tr"></span>
+            <span class="handle bl"></span>
+            <span class="handle br"></span>
+            <h1 class="hero-word">AgroTwin</h1>
+          </div>
+        </div>
+      </div>
+
+      <div id="studio-dock" class="container studio-dock-wrap">
+        <div class="brutal-card">
+          <div class="dock-grid">
+            <div class="dock-upload-col">
+              <h2 class="h3">Upload Leaf</h2>
+              <label id="drop-zone" class="drop-zone" for="file-input">
+                <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden />
+                <div class="dz-title">Drop JPG / PNG / WEBP here, or <u>browse</u></div>
+                <div id="file-name-label" class="mono dz-sub">No file chosen</div>
+              </label>
+            </div>
+
+            <div class="dock-preview-col">
+              <div class="specimen-frame">
+                <img id="staged-preview" alt="Leaf preview" class="hidden" />
+                <div id="staged-empty" class="specimen-empty mono">No preview</div>
+                <span id="staged-caption" class="mono specimen-caption">Ready</span>
+              </div>
+            </div>
+
+            <div class="dock-action-col">
+              <button id="btn-run-upload" class="pill-btn primary big-cta" type="button" disabled>
+                Process Leaf
+              </button>
+              <details class="tuning-drawer">
+                <summary class="mono">Settings</summary>
+                <div class="tuning-grid">
+                  <label>Confidence <span id="val-conf" class="mono">0.28</span>
+                    <input id="param-conf" type="range" min="0.05" max="0.90" step="0.05" value="0.28" />
+                  </label>
+                  <label>IoU Threshold <span id="val-iou" class="mono">0.45</span>
+                    <input id="param-iou" type="range" min="0.10" max="0.90" step="0.05" value="0.45" />
+                  </label>
+                  <label>Max Resolution <span id="val-dim" class="mono">640</span>
+                    <input id="param-dim" type="range" min="320" max="960" step="64" value="640" />
+                  </label>
+                  <label>Anomaly Sensitivity <span id="val-anom" class="mono">0.42</span>
+                    <input id="param-anom" type="range" min="0.20" max="0.75" step="0.02" value="0.42" />
+                  </label>
+                  <label class="chk"><input id="param-studio" type="checkbox" /> Studio-Background Assist</label>
+                  <label class="chk"><input id="param-denoise" type="checkbox" checked /> Bilateral Denoise</label>
+                  <label class="chk"><input id="param-clahe" type="checkbox" checked /> CLAHE Contrast</label>
+                  <label class="chk"><input id="param-grabcut" type="checkbox" checked /> GrabCut Refinement</label>
+                  <label class="chk"><input id="param-gate" type="checkbox" checked /> Tomato Leaf Gate</label>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 02: REAL-TIME PROCESSING ==================== -->
+    <section id="act-2" class="act-chapter" data-act="02" data-act-name="Pipeline" data-ac="#ef5533" data-ai="#ffffff" data-ah="#ffd84d">
+      <div class="act-hero-wrap">
+        <div class="act-pin" style="--ac:#ef5533; --ai:#1d0b04; --ah:#ffd84d;">
+          <div class="act-field">
+            <div class="dot-grid"></div>
+            <div class="act-watermark" aria-hidden="true">02</div>
+          </div>
+          <div class="act-content container">
+            <h2 class="act-t">Live <em>processing</em></h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="act-body" id="live-theater">
+        <div class="container">
+          <div class="brutal-card live-banner">
+            <div class="live-banner-top">
+              <div class="live-status-wrap">
+                <span id="live-pulse" class="kpulse"></span>
+                <div>
+                  <div id="live-headline" class="live-headline">Waiting for leaf image.</div>
+                </div>
+              </div>
+              <div class="live-clock-wrap">
+                <span id="live-progress-pct" class="mono big-pct">0%</span>
+                <span id="live-timer" class="mono">0.00s</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div id="live-progress-bar" class="progress-fill"></div>
+            </div>
+            <div id="live-log-ticker" class="live-ticker mono">Idle</div>
+          </div>
+
+          <!-- Active Stage Scanner Spotlight -->
+          <div id="live-spotlight" class="brutal-card live-spotlight hidden">
+            <div id="spotlight-viewport" class="spotlight-viewport">
+              <img id="spotlight-img" alt="Active stage scanning preview" />
+              <div class="scan-beam" aria-hidden="true"></div>
+              <div class="scan-reticle" aria-hidden="true"></div>
+              <span id="spotlight-badge" class="mono spotlight-badge">STEP 01 / 08</span>
+            </div>
+            <div class="spotlight-info">
+              <div id="spotlight-code" class="mono-kicker">STAGE 01</div>
+              <h3 id="spotlight-title" class="h3">Preprocessing &amp; CLAHE</h3>
+              <p id="spotlight-desc" class="muted-p">Initializing...</p>
+              <ul id="spotlight-ops" class="spotlight-ops"></ul>
+              <div id="spotlight-metrics" class="stage-chips"></div>
+            </div>
+          </div>
+
+          <!-- Out-of-Domain Rejection Notice -->
+          <div id="domain-reject-box" class="brutal-card reject-box hidden">
+            <div class="mono-kicker">TOMATO LEAF DOMAIN GATE · REJECTED</div>
+            <h3 class="h3">Non-Tomato Specimen Detected</h3>
+            <p id="domain-reject-reason" class="muted-p"></p>
+          </div>
+
+          <div id="realtime-stage-grid" class="stage-grid"></div>
+          <div id="kpi-strip" class="kpi-strip hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 03: INTERACTIVE 2.5D DIGITAL TWIN ==================== -->
+    <section id="act-3" class="act-chapter" data-act="03" data-act-name="2.5D Twin" data-ac="#2f5bff" data-ai="#ffffff" data-ah="#ffd84d">
+      <div class="act-hero-wrap">
+        <div class="act-pin" style="--ac:#2f5bff; --ai:#ffffff; --ah:#ffd84d;">
+          <div class="act-field">
+            <div class="dot-grid light-dots"></div>
+            <div class="act-watermark" aria-hidden="true">03</div>
+          </div>
+          <div class="act-content container">
+            <h2 class="act-t">3D <em>relief</em></h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="act-body act-body-blue">
+        <div class="container">
+          <div class="brutal-card twin-controls-card">
+            <div class="twin-ctrl-grid">
+              <label><span class="mono-kicker">SURFACE LAYER</span>
+                <select id="twin-surface">
+                  <option value="texture">Natural Leaf Texture</option>
+                  <option value="disease_overlay">Disease &amp; Attention</option>
+                  <option value="morphology">Venation &amp; Contour</option>
+                  <option value="depth">Depth Relief Map</option>
+                </select>
+              </label>
+              <label><span class="mono-kicker">CAMERA VIEW</span>
+                <select id="twin-camera">
+                  <option value="isometric">Isometric 3D</option>
+                  <option value="low_angle">Low-Angle Relief</option>
+                  <option value="side">Side Profile</option>
+                  <option value="top">Top-Down</option>
+                </select>
+              </label>
+              <label><span class="mono-kicker">3D RELIEF (<span id="val-zscale">42</span>)</span>
+                <input id="twin-zscale" type="range" min="12" max="90" step="2" value="42" />
+              </label>
+              <label><span class="mono-kicker">LESION RELIEF</span>
+                <select id="twin-lesion">
+                  <option value="depressed">Depressed</option>
+                  <option value="elevated">Elevated</option>
+                </select>
+              </label>
+              <div class="twin-toggles">
+                <label class="chk"><input id="twin-pins" type="checkbox" checked /> 3D Pins</label>
+                <label class="chk"><input id="twin-turntable" type="checkbox" checked /> Stage Ring</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="twin-layout">
+            <div class="brutal-card">
+              <div id="twin-plotly" class="twin-plotly-box">
+                <div class="empty-placeholder mono">Run a specimen to render the interactive 2.5D Digital Twin mesh.</div>
+              </div>
+              <div class="mono twin-hint">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+            </div>
+            <div class="brutal-card">
+              <div class="mono-kicker">HILLSHADED 2D RELIEF</div>
+              <img id="twin-depth-img" class="depth-preview-img hidden" alt="Hillshaded depth relief" />
+              <div id="twin-detections-table" class="mini-table"></div>
+              <div id="twin-note" class="note-box"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 04: MORPHOLOGY & COLOUR TELEMETRY ==================== -->
+    <section id="act-4" class="act-chapter" data-act="04" data-act-name="Telemetry" data-ac="#1bc47d" data-ai="#03200f" data-ah="#ffffff">
+      <div class="act-hero-wrap">
+        <div class="act-pin" style="--ac:#1bc47d; --ai:#03200f; --ah:#ffffff;">
+          <div class="act-field">
+            <div class="dot-grid"></div>
+            <div class="act-watermark" aria-hidden="true">04</div>
+          </div>
+          <div class="act-content container">
+            <h2 class="act-t">Leaf <em>metrics</em></h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="act-body act-body-mint">
+        <div class="container">
+          <div class="telemetry-grid">
+            <div class="brutal-card"><div id="chart-color" class="chart-box"></div></div>
+            <div class="brutal-card"><div id="chart-quadrant" class="chart-box"></div></div>
+            <div class="brutal-card"><div id="chart-rgb" class="chart-box"></div></div>
+            <div class="brutal-card">
+              <div class="mono-kicker">PIXEL MORPHOLOGY &amp; TEXTURE DESCRIPTORS</div>
+              <div id="morph-table-box" class="mini-table">Run a specimen to populate morphology and LBP/GLCM metrics.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 05: DIAGNOSTIC REPORT & EVALUATION ==================== -->
+    <section id="act-5" class="act-chapter" data-act="05" data-act-name="Report" data-ac="#151a33" data-ai="#ffffff" data-ah="#ffd84d">
+      <div class="act-hero-wrap">
+        <div class="act-pin" style="--ac:#151a33; --ai:#f6f1e7; --ah:#ffd84d;">
+          <div class="act-field">
+            <div class="dot-grid light-dots"></div>
+            <div class="act-watermark" aria-hidden="true">05</div>
+          </div>
+          <div class="act-content container">
+            <h2 class="act-t">Diagnostic <em>report</em></h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="act-body act-body-navy">
+        <div class="container">
+          <div class="export-bar brutal-card dark-card">
+            <div>
+              <span class="mono-kicker on-dark">EXPORT ARTIFACTS</span>
+              <h3 class="h3 on-dark">Diagnostic Report</h3>
+            </div>
+            <div class="export-buttons">
+              <button id="dl-md" class="pill-btn primary" type="button" disabled>Markdown (.md)</button>
+              <button id="dl-json" class="pill-btn dark-pill" type="button" disabled>JSON (.json)</button>
+              <button id="dl-html" class="pill-btn dark-pill" type="button" disabled>Printable HTML</button>
+              <button id="dl-png" class="pill-btn dark-pill" type="button" disabled>Extracted Leaf (.png)</button>
+            </div>
+          </div>
+
+          <div class="report-split">
+            <div class="brutal-card dark-card">
+              <div class="mono-kicker on-dark">REPORT PREVIEW</div>
+              <pre id="report-preview" class="report-pre">Run any tomato leaf specimen to generate the full diagnostic report.</pre>
+            </div>
+            <div class="brutal-card dark-card">
+              <div class="mono-kicker on-dark">TEST-SET EVALUATION METRICS</div>
+              <div id="eval-metrics-box" class="eval-metrics-box">Loading saved evaluation metrics...</div>
+              <div id="chart-eval" class="chart-box-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

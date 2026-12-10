@@ -1,0 +1,24 @@
+# Datasets & training outputs (too large for Git; download via scripts/prepare_dataset.py)
+datasets/
+runs/
+models/runs/
+*.zip
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & local secrets
+.env
+.env.*
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
