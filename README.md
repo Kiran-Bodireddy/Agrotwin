@@ -1,6 +1,8 @@
-# AI-Powered Tomato Leaf Health Analysis & 2.5D Digital Twin
+# AgroTwin — Tomato Leaf Health Analysis & 2.5D Digital Twin
 
-A research-oriented computer vision and deep learning mini-project that analyses tomato leaf images, segments the leaf, detects diseases with CNN/YOLO, extracts pixel-unit morphological & venation features, analyses masked colour/texture descriptors, estimates visible damage, renders an interactive 2.5D Digital Twin, and generates an automated diagnostic report.
+**Live Web Studio:** https://agrotwin-studio.onrender.com
+
+A research-oriented computer vision and deep learning project that analyses tomato leaf images, validates tomato-leaf domain membership, segments the leaf, detects diseases with CNN/YOLO, extracts pixel-unit morphological & venation features, analyses masked colour/texture descriptors, estimates visible damage, renders an interactive 2.5D Digital Twin, and generates an automated diagnostic report.
 
 > **Disclaimer:** This is a research-oriented mini-project prototype, not a production-certified agricultural diagnostic system.
 
