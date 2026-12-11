@@ -9,6 +9,7 @@ os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 
 import asyncio
 import base64
+import gc
 import io
 import json
 import queue
@@ -37,6 +38,7 @@ from src.sample_generator import ensure_sample_images
 
 WEB_DIR = config.BASE_DIR / "web"
 
+_MAX_CACHED_RUNS = max(1, int(os.environ.get("MAX_CACHED_RUNS", "3")))
 _DETECTOR_LOCK = threading.Lock()
 _DETECTOR_CACHE: Dict[Tuple[float, float, float], DiseaseDetector] = {}
 _JOBS: Dict[str, Dict[str, Any]] = {}
@@ -44,10 +46,13 @@ _RUNS: Dict[str, Dict[str, Any]] = {}
 
 
 def get_cached_detector(conf_thresh: float, iou_thresh: float, weights_mtime: float) -> DiseaseDetector:
-    """Thread-safe cached detector factory shared across pipeline runs."""
+    """Thread-safe cached detector factory keeping at most one loaded model in RAM."""
     key = (round(float(conf_thresh), 4), round(float(iou_thresh), 4), float(weights_mtime))
     with _DETECTOR_LOCK:
         if key not in _DETECTOR_CACHE:
+            if _DETECTOR_CACHE:
+                _DETECTOR_CACHE.clear()
+                gc.collect()
             _DETECTOR_CACHE[key] = DiseaseDetector(
                 conf_threshold=float(conf_thresh),
                 iou_threshold=float(iou_thresh),
@@ -275,11 +280,13 @@ class StreamPipelineHandler(tornado.web.RequestHandler):
                         ev_queue.put((ev_name, clean))
                     elif ev_name == "pipeline_complete":
                         _RUNS[run_id] = item["artifacts"]
-                        # Bound in-memory runs to the latest 6 analyses
-                        if len(_RUNS) > 6:
+                        # Bound in-memory runs to protect low-RAM cloud deployments
+                        while len(_RUNS) > _MAX_CACHED_RUNS:
                             oldest = next(iter(_RUNS))
-                            if oldest != run_id:
-                                _RUNS.pop(oldest, None)
+                            if oldest == run_id:
+                                break
+                            _RUNS.pop(oldest, None)
+                        gc.collect()
                         summary = _serialize_final_payload(run_id, item)
                         ev_queue.put(("pipeline_complete", summary))
             except Exception as exc:
@@ -429,9 +436,10 @@ def make_app() -> tornado.web.Application:
 
 def main(port: Optional[int] = None) -> None:
     listen_port = int(port or os.environ.get("PORT", "8050"))
+    bind_host = os.environ.get("HOST") or ("0.0.0.0" if os.environ.get("PORT") else "127.0.0.1")
     app = make_app()
-    app.listen(listen_port, address="127.0.0.1")
-    print(f"AgroTwin AI Studio (Kamal's Folio Edition) running at http://127.0.0.1:{listen_port}")
+    app.listen(listen_port, address=bind_host, max_buffer_size=25 * 1024 * 1024)
+    print(f"AgroTwin AI Studio running at http://{bind_host}:{listen_port}")
     tornado.ioloop.IOLoop.current().start()
 
 

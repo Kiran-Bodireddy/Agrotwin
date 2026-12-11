@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: agrotwin-studio
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: MAX_CACHED_RUNS
+        value: "3"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"

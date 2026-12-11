@@ -1,0 +1,8 @@
+tornado>=6.3
+ultralytics>=8.2.0
+opencv-python-headless>=4.8.0
+numpy>=1.24.0
+Pillow>=10.0.0
+scikit-image>=0.22.0
+plotly>=5.18.0
+PyYAML>=6.0
