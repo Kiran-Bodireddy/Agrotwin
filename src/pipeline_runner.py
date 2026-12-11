@@ -345,6 +345,25 @@ def run_pipeline_stream(
     yield _emit_start(s5, "Computing masked RGB/HSV composition, LBP entropy & GLCM surface metrics...")
     t0 = time.perf_counter()
     color_tex = analyze_color_and_texture(prep.resized_rgb, seg.binary_mask)
+    if color_tex.green_pct >= config.HEALTHY_GREEN_PCT_THRESHOLD and "healthy" not in det.predicted_primary_class.lower():
+        prev_cls = det.predicted_primary_class
+        prev_conf = det.primary_confidence
+        note = (
+            f"Marked Healthy Tomato Leaf because masked green foliage is {color_tex.green_pct:.1f}% "
+            f"(>= {config.HEALTHY_GREEN_PCT_THRESHOLD:.1f}% threshold; CNN raw output was '{prev_cls}' at {prev_conf:.1%})."
+        )
+        det = DetectionResult(
+            detections=[],
+            predicted_primary_class="Tomato healthy",
+            primary_confidence=round(color_tex.green_pct / 100.0, 4),
+            model_status=det.model_status,
+            task_type=det.task_type,
+            has_pixel_masks=False,
+            annotated_rgb=prep.resized_rgb.copy(),
+            evaluation_metrics=det.evaluation_metrics,
+            limitation_note=note,
+        )
+        vis = create_disease_visualizations(prep.resized_rgb, seg.binary_mask, det)
     dt5 = time.perf_counter() - t0
     timings["05_color_texture"] = round(dt5, 3)
     yield _emit_done(
@@ -411,6 +430,7 @@ def run_pipeline_stream(
     s8 = PIPELINE_STAGES[7]
     yield _emit_start(s8, "Synthesizing 2.5D depth relief mesh, volumetric underside & diagnostic report...")
     t0 = time.perf_counter()
+    is_healthy_leaf = "healthy" in det.predicted_primary_class.lower()
     twin_fig, twin_res = build_digital_twin(
         image_rgb=prep.resized_rgb,
         binary_mask=seg.binary_mask,
@@ -425,6 +445,8 @@ def run_pipeline_stream(
         show_detection_pins=True,
         camera_preset="isometric",
         show_turntable=True,
+        highlight_damage=not is_healthy_leaf,
+        damage_threshold=float(cfg["anomaly_thresh"]),
     )
     report = build_diagnostic_report(prep, seg, det, morph, color_tex, damage, twin_res)
     dt8 = time.perf_counter() - t0

@@ -578,6 +578,7 @@ def main() -> None:
         with ctrl4:
             lesion_relief = st.selectbox("Lesion Relief", ["depressed", "elevated"], format_func=str.title)
         with ctrl5:
+            show_damage = st.checkbox("Highlight Damage", value=("healthy" not in det.predicted_primary_class.lower()))
             show_pins = st.checkbox("3D Pins", value=True)
             show_turntable = st.checkbox("Stage Ring", value=True)
 
@@ -602,6 +603,8 @@ def main() -> None:
             show_detection_pins=show_pins,
             camera_preset=camera_preset,
             show_turntable=show_turntable,
+            highlight_damage=show_damage,
+            damage_threshold=float(params["anomaly_thresh"]),
         )
 
         col_3d, col_side = st.columns([2.25, 1.0], gap="medium")

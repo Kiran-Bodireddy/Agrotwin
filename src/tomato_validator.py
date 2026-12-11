@@ -231,7 +231,12 @@ def validate_tomato_leaf(
         or (aspect_ratio > ar_upper and hull_perim_ratio < hull_lower)
     )
 
-    passed = (max_sim >= sim_thresh) and (not is_smooth_non_tomato)
+    # Joint empirical check: accept if embedding passes sim_thresh OR if strong serrated tomato shape
+    # (low Mahalanobis + serrated hull ratio) reinforces near-boundary embedding similarity (e.g. heavy chlorosis/curl).
+    strong_tomato_shape = (maha <= shape_thresh) and (hull_perim_ratio >= hull_lower) and (solidity <= sol_upper)
+    emb_ok = (max_sim >= sim_thresh) or (strong_tomato_shape and max_sim >= (sim_thresh - 0.08))
+
+    passed = emb_ok and (not is_smooth_non_tomato)
     if passed:
         reason = (
             f"Verified tomato-leaf structure (leaflet similarity {max_sim:.3f} >= {sim_thresh:.3f}, "

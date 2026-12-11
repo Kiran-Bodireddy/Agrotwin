@@ -234,6 +234,20 @@ class TestLeafPipeline(unittest.TestCase):
         self.assertEqual(prep.source_name, "leaf_sample.webp")
         self.assertEqual(prep.original_rgb.shape, (480, 640, 3))
 
+    def test_high_green_threshold_marks_healthy(self) -> None:
+        healthy = generate_demo_leaf("healthy")
+        events = list(
+            run_pipeline_stream(
+                healthy,
+                "demo_healthy.png",
+                params={"enforce_tomato_gate": False},
+                include_data_uris=False,
+            )
+        )
+        final_art = events[-1]["artifacts"]
+        self.assertGreaterEqual(final_art["color_tex"].green_pct, 97.0)
+        self.assertEqual(final_art["det"].predicted_primary_class, "Tomato healthy")
+
 
 class TestStudioServer(AsyncHTTPTestCase):
     """Verify Tornado web studio routes, bootstrap payload, and SSE job creation."""

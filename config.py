@@ -32,6 +32,7 @@ PROVISIONAL_SEVERITY_THRESHOLDS = {
     "low_max_pct": 10.0,       # < 10%: Low visible damage
     "moderate_max_pct": 30.0,  # 10% - 30%: Moderate visible damage; >= 30%: High visible damage
 }
+HEALTHY_GREEN_PCT_THRESHOLD = 97.0
 
 # Inference defaults
 DEFAULT_YOLO_MODEL = "yolov8n.pt"

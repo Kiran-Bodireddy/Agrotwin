@@ -331,6 +331,7 @@ class DigitalTwinUpdateHandler(BaseJsonHandler):
         lesion_relief = body.get("lesion_relief", "depressed")
         show_pins = bool(body.get("show_pins", True))
         show_turntable = bool(body.get("show_turntable", True))
+        highlight_damage = bool(body.get("highlight_damage", True))
 
         prep = art["prep"]
         seg = art["seg"]
@@ -359,6 +360,7 @@ class DigitalTwinUpdateHandler(BaseJsonHandler):
             show_detection_pins=show_pins,
             camera_preset=camera_preset,
             show_turntable=show_turntable,
+            highlight_damage=highlight_damage,
         )
         self.write_json(
             {

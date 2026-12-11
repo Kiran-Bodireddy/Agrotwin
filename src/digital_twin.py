@@ -172,6 +172,8 @@ def build_digital_twin(
     show_detection_pins: bool = True,
     camera_preset: str = "isometric",
     show_turntable: bool = True,
+    highlight_damage: bool = True,
+    damage_threshold: float = 0.42,
 ) -> Tuple[go.Figure, DigitalTwinResult]:
     """Construct a sculptural interactive Plotly 2.5D/3D Leaf Digital Twin."""
     depth_map = generate_leaf_depth_map(
@@ -197,6 +199,15 @@ def build_digital_twin(
     mask_ds = np.flipud(mask_ds)
     depth_ds = np.flipud(depth_ds)
     tex_ds = np.flipud(tex_ds)
+
+    # Compute downsampled contiguous damaged-region mask for 3D surface highlighting
+    dmg_mask_ds = np.zeros((gh, gw), dtype=np.uint8)
+    anom_ds = None
+    if highlight_damage and anomaly_score_map is not None:
+        anom_ds = cv2.resize(anomaly_score_map.astype(np.float32), (gw, gh), interpolation=cv2.INTER_LINEAR)
+        anom_ds = np.flipud(anom_ds)
+        raw_dmg = (mask_ds & (anom_ds >= damage_threshold)).astype(np.uint8)
+        dmg_mask_ds = cv2.morphologyEx(raw_dmg, cv2.MORPH_OPEN, np.ones((3, 3), dtype=np.uint8))
 
     # Float leaf slightly above turntable pedestal for clean studio depth
     lift = max(3.0, z_scale * 0.14)
@@ -227,8 +238,18 @@ def build_digital_twin(
             name="Adaxial Leaf Surface",
         )
     else:
-        # Exact 24-bit per-vertex RGB colors directly from the image pixels (no palette distortion)
-        rgb_pts = tex_ds[rows, cols]
+        # Exact 24-bit per-vertex RGB colors directly from the image pixels, with optional 3D damage region tint
+        tex_render = tex_ds.astype(np.float32)
+        if highlight_damage and surface_mode == "texture" and np.any(dmg_mask_ds > 0) and anom_ds is not None:
+            blend_w = np.where(
+                dmg_mask_ds > 0,
+                np.clip(0.42 + 0.35 * ((anom_ds - damage_threshold) / max(0.15, 1.0 - damage_threshold)), 0.42, 0.72),
+                0.0,
+            )[:, :, None]
+            highlight_rgb = np.array([244.0, 63.0, 94.0], dtype=np.float32)  # Vivid coral-crimson lesion highlight
+            tex_render = tex_render * (1.0 - blend_w) + highlight_rgb * blend_w
+        tex_u8 = np.clip(tex_render, 0, 255).astype(np.uint8)
+        rgb_pts = tex_u8[rows, cols]
         vertex_colors = [f"#{r:02x}{g:02x}{b:02x}" for r, g, b in rgb_pts.tolist()]
         top_trace = go.Mesh3d(
             x=vx,
@@ -324,6 +345,38 @@ def build_digital_twin(
                 showlegend=False,
             )
         )
+
+    # 3D contour borders wrapping each highlighted damaged lesion region
+    if highlight_damage and np.any(dmg_mask_ds > 0):
+        dmg_cnts, _ = cv2.findContours(dmg_mask_ds, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        dx_all, dy_all, dz_all = [], [], []
+        for cnt in dmg_cnts:
+            if cv2.contourArea(cnt) < 8.0 or len(cnt) < 3:
+                continue
+            pts = cnt.reshape(-1, 2)
+            step_d = max(1, len(pts) // 90)
+            pts_s = pts[::step_d]
+            px = np.append(pts_s[:, 0], pts_s[0, 0]).astype(np.float32)
+            py = np.append(pts_s[:, 1], pts_s[0, 1]).astype(np.float32)
+            pz = np.array(
+                [float(z_top_grid[int(np.clip(y, 0, gh - 1)), int(np.clip(x, 0, gw - 1))]) + 0.45 for x, y in zip(px, py)],
+                dtype=np.float32,
+            )
+            dx_all.extend(px.tolist() + [None])
+            dy_all.extend(py.tolist() + [None])
+            dz_all.extend(pz.tolist() + [None])
+        if dx_all:
+            traces.append(
+                go.Scatter3d(
+                    x=dx_all,
+                    y=dy_all,
+                    z=dz_all,
+                    mode="lines",
+                    line=dict(color="#ff4d6d", width=4),
+                    hoverinfo="skip",
+                    name="Damaged Region",
+                )
+            )
 
     # Minimal circular botanical turntable rings (replaces cluttered box grids)
     if show_turntable:

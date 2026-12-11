@@ -464,6 +464,9 @@
       $("#staged-caption").textContent = data.source_name;
     }
 
+    if ($("#twin-damage")) {
+      $("#twin-damage").checked = !String(k.primary_class || "").toLowerCase().includes("healthy");
+    }
     renderTwinPlot(data.twin_plotly);
     if ($("#twin-depth-img") && data.depth_preview_uri) {
       $("#twin-depth-img").src = data.depth_preview_uri;
@@ -599,6 +602,7 @@
         lesion_relief: $("#twin-lesion").value,
         show_pins: $("#twin-pins").checked,
         show_turntable: $("#twin-turntable").checked,
+        highlight_damage: $("#twin-damage") ? $("#twin-damage").checked : true,
       };
       $("#val-zscale").textContent = String(body.z_scale);
       const res = await fetch("/api/twin", {
@@ -612,7 +616,7 @@
       if ($("#twin-depth-img")) $("#twin-depth-img").src = d.depth_preview_uri;
     };
 
-    ["#twin-surface", "#twin-camera", "#twin-lesion", "#twin-pins", "#twin-turntable"].forEach((sel) => {
+    ["#twin-surface", "#twin-camera", "#twin-lesion", "#twin-damage", "#twin-pins", "#twin-turntable"].forEach((sel) => {
       $(sel)?.addEventListener("change", updateTwin);
     });
     $("#twin-zscale")?.addEventListener("change", updateTwin);
